@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+---
+<footer class="no-print bg-[#0b251b] text-[#e7eadb]">
+  <div class="container-site py-16 lg:py-20">
+    <div class="grid gap-12 border-b border-white/15 pb-14 lg:grid-cols-[1.25fr_.75fr_.75fr_.75fr]">
+      <div class="max-w-sm">
+        <a href="/" class="mb-5 inline-flex items-center gap-2.5 no-underline">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#f4f0e5] text-[#173f2e]"><Icon name="tent" size={23} strokeWidth={2.1} /></span>
+          <span class="display text-xl font-black text-white">Camping<span class="text-[#f1b946]">Lists</span></span>
+        </a>
+        <p class="text-sm leading-6 text-[#b9c7bb]">Trip-specific camping checklists that get more useful every time you go. Plan, pack, camp, pack up, reset.</p>
+        <a href="/build/" class="btn mt-6 bg-[#f1b946] text-[#0b251b] hover:bg-white">Build a free list <Icon name="arrow" size={16} /></a>
+      </div>
+      <div>
+        <h2 class="mb-4 text-xs font-black uppercase tracking-[.14em] text-[#f1b946]">Plan</h2>
+        <ul class="grid gap-3 text-sm text-[#d5ddd3]">
+          <li><a class="hover:text-white" href="/build/">Checklist builder</a></li>
+          <li><a class="hover:text-white" href="/checklists/">Checklist templates</a></li>
+          <li><a class="hover:text-white" href="/tools/water-planner/">Water planner</a></li>
+          <li><a class="hover:text-white" href="/tools/fuel-calculator/">Stove fuel estimator</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-4 text-xs font-black uppercase tracking-[.14em] text-[#f1b946]">Learn</h2>
+        <ul class="grid gap-3 text-sm text-[#d5ddd3]">
+          <li><a class="hover:text-white" href="/gear-library/">Gear library</a></li>
+          <li><a class="hover:text-white" href="/guides/">Field guides</a></li>
+          <li><a class="hover:text-white" href="/safety/">Safety & responsibility</a></li>
+          <li><a class="hover:text-white" href="/methodology/">How lists are built</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-4 text-xs font-black uppercase tracking-[.14em] text-[#f1b946]">Site</h2>
+        <ul class="grid gap-3 text-sm text-[#d5ddd3]">
+          <li><a class="hover:text-white" href="/about/">About</a></li>
+          <li><a class="hover:text-white" href="/privacy/">Privacy</a></li>
+          <li><a class="hover:text-white" href="/accessibility/">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex flex-col gap-4 pt-7 text-xs leading-5 text-[#9eaea2] md:flex-row md:items-center md:justify-between">
+      <p>© {new Date().getFullYear()} CampingLists.com. Built for better departures.</p>
+      <p class="max-w-2xl md:text-right">Conditions and regulations change. Check current local weather, alerts, land-manager rules, fire restrictions and professional safety advice before every trip.</p>
+    </div>
+  </div>
+</footer>

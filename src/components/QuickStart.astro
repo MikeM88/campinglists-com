@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+type Props = { compact?: boolean };
+const { compact = false } = Astro.props;
+---
+<form action="/build/" method="get" class:list={['rounded-[1.35rem] border border-white/20 bg-[#fbf9f3] text-[#16201a] shadow-[0_26px_70px_rgba(5,20,14,.3)]', compact ? 'p-5' : 'p-5 sm:p-6']}>
+  <div class="mb-5 flex items-start justify-between gap-4">
+    <div>
+      <p class="eyebrow">Trip brief</p>
+      <h2 class="mt-2 text-xl font-black text-[#0b251b]">What are you planning?</h2>
+    </div>
+    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#e7eadb] text-[#173f2e]"><Icon name="list" /></span>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="sm:col-span-2">
+      <span class="field-label">Camping style</span>
+      <select class="select-field" name="type" required>
+        <option value="car">Car camping</option>
+        <option value="tent">Tent camping</option>
+        <option value="backpacking">Backpacking</option>
+        <option value="campervan">Campervan / RV</option>
+        <option value="festival">Festival camping</option>
+        <option value="winter">Winter camping</option>
+      </select>
+    </label>
+    <label>
+      <span class="field-label">Nights</span>
+      <input class="field" type="number" name="nights" value="2" min="1" max="30" inputmode="numeric" />
+    </label>
+    <label>
+      <span class="field-label">Adults</span>
+      <input class="field" type="number" name="adults" value="2" min="1" max="20" inputmode="numeric" />
+    </label>
+    <label>
+      <span class="field-label">Children</span>
+      <input class="field" type="number" name="children" value="0" min="0" max="20" inputmode="numeric" />
+    </label>
+    <label>
+      <span class="field-label">Dogs</span>
+      <input class="field" type="number" name="pets" value="0" min="0" max="10" inputmode="numeric" />
+    </label>
+    <label class="sm:col-span-2">
+      <span class="field-label">Cooking plan</span>
+      <select class="select-field" name="cook">
+        <option value="stove">Camp stove</option>
+        <option value="fire">Fire, where permitted + backup</option>
+        <option value="nocook">No-cook food</option>
+      </select>
+    </label>
+  </div>
+  <fieldset class="mt-5">
+    <legend class="field-label">Add what applies</legend>
+    <div class="grid grid-cols-2 gap-2 text-xs font-bold sm:grid-cols-3">
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-3 py-2.5 hover:border-[#64825e]"><input type="checkbox" name="conditions" value="rain" class="accent-[#dd6335]" /> Rain</label>
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-3 py-2.5 hover:border-[#64825e]"><input type="checkbox" name="conditions" value="cold" class="accent-[#dd6335]" /> Cold nights</label>
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-3 py-2.5 hover:border-[#64825e]"><input type="checkbox" name="conditions" value="no-water" class="accent-[#dd6335]" /> No tap</label>
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-3 py-2.5 hover:border-[#64825e]"><input type="checkbox" name="conditions" value="hiking" class="accent-[#dd6335]" /> Day hiking</label>
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-3 py-2.5 hover:border-[#64825e]"><input type="checkbox" name="conditions" value="cooler" class="accent-[#dd6335]" checked /> Cooler food</label>
+      <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-3 py-2.5 hover:border-[#64825e]"><input type="checkbox" name="conditions" value="wildlife" class="accent-[#dd6335]" /> Food rules</label>
+    </div>
+  </fieldset>
+  <button class="btn btn-primary mt-5 w-full" type="submit">Build my checklist <Icon name="arrow" size={17} /></button>
+  <p class="mt-3 text-center text-[.68rem] font-semibold text-[#69736c]">No account needed · saves on this device · print ready</p>
+</form>

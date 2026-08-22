@@ -1,0 +1,12 @@
+{
+  "name": "Camping Lists",
+  "short_name": "Camp Lists",
+  "description": "Intelligent camping checklists built around your trip.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f0e5",
+  "theme_color": "#173d2d",
+  "icons": [
+    {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChecklistBuilder from '../components/ChecklistBuilder.astro';
+import SafetyStrip from '../components/SafetyStrip.astro';
+const schema = {
+  '@context':'https://schema.org', '@type':'SoftwareApplication', name:'Personalized Camping Checklist Builder',
+  url:'https://campinglists.com/build/', applicationCategory:'TravelApplication', operatingSystem:'Any modern web browser',
+  isAccessibleForFree:true, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},
+  featureList:['Trip-based item suggestions','Five trip stages','Quantity scaling','Item assignment','Browser saving','Shareable snapshots','CSV export','Print layout']
+};
+---
+<BaseLayout title="Personalized camping checklist builder" description="Tell us about your camping trip and build a smart checklist you can edit, assign, save, print, share and improve after the trip." canonical="/build/" schema={schema}>
+  <section class="bg-[#f4f0e5]">
+    <ChecklistBuilder />
+  </section>
+  <SafetyStrip />
+</BaseLayout>

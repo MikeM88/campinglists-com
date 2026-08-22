@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SafetyStrip from '../../components/SafetyStrip.astro';
+import { templates } from '../../data/templates';
+const schema = {
+  '@context':'https://schema.org','@type':'CollectionPage',name:'Camping checklist templates',url:'https://campinglists.com/checklists/',
+  description:'Meaningfully different, interactive camping checklist starting points for tent, car, family, dog, festival, rain, backpacking and winter trips.',
+  hasPart:templates.map(t=>({'@type':'WebPage',name:t.name,url:`https://campinglists.com/checklists/${t.slug}/`}))
+};
+---
+<BaseLayout title="Camping checklists by trip type" description="Choose a camping checklist that matches your actual trip, then personalize, assign, save, print and reuse it." canonical="/checklists/" schema={schema}>
+  <section class="topo-pattern border-b border-[#d9d8cd] bg-[#f4f0e5] py-20 sm:py-28">
+    <div class="container-site grid gap-8 lg:grid-cols-[1fr_.62fr] lg:items-end">
+      <div><p class="eyebrow">Useful starting points</p><h1 class="mt-4 max-w-4xl text-[clamp(3rem,7vw,6.2rem)] font-black leading-[.88] text-[#0b251b]">Different trips deserve <span class="marker-underline">different lists.</span></h1></div>
+      <div><p class="text-lg leading-8 text-[#5f6b63]">These are not eight cosmetic versions of the same PDF. Each template changes assumptions, quantities, safety prompts and the work that happens at camp.</p><a class="btn btn-primary mt-6" href="/build/">Build from scratch <Icon name="arrow" size={17}/></a></div>
+    </div>
+  </section>
+  <section class="section-pad bg-[#fbf9f3]">
+    <div class="container-site grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {templates.map((template,i)=><article class:list={['card card-lift group overflow-hidden', i===0 && 'sm:col-span-2 lg:col-span-2']}>
+        <a href={`/checklists/${template.slug}/`} class="block h-full no-underline">
+          <div class:list={['relative overflow-hidden',i===0?'aspect-[2/1]':'aspect-[3/2]']}><img src={template.image} alt={template.imageAlt} width="900" height="600" loading={i<2?'eager':'lazy'} class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"/><span class="absolute left-4 top-4 rounded-full bg-[#fbf9f3] px-3 py-1.5 text-[.65rem] font-black uppercase tracking-[.12em] text-[#173f2e]">0{i+1}</span></div>
+          <div class="p-6"><p class="text-[.65rem] font-black uppercase tracking-[.13em] text-[#dd6335]">{template.eyebrow}</p><h2 class:list={['mt-2 font-black text-[#0b251b]',i===0?'text-3xl':'text-2xl']}>{template.name}</h2><p class="mt-3 text-sm leading-6 text-[#5f6b63]">{template.short}</p><div class="mt-5 flex flex-wrap gap-2">{template.focus.slice(0,2).map(item=><span class="pill">{item.split(' ').slice(0,4).join(' ')}</span>)}</div><span class="mt-5 inline-flex items-center gap-1 text-xs font-black text-[#b94720]">Open and personalize <Icon name="arrow" size={14}/></span></div>
+        </a>
+      </article>)}
+    </div>
+  </section>
+  <section class="border-y border-[#d9d8cd] bg-[#e7eadb] py-12">
+    <div class="container-site grid gap-6 md:grid-cols-3">
+      {[['list','Structured, not static','Every item carries a priority, quantity rule, owner and reason.'],['edit','Editable by design','Remove comfort gear, add personal details and preserve your actual preferences.'],['rotate','Improves after the trip','The reset stage captures unused gear, missing items, repairs and restocks.']].map(([icon,title,text])=><div class="flex gap-4"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#173f2e] text-white"><Icon name={icon}/></span><div><h2 class="text-lg font-black text-[#0b251b]">{title}</h2><p class="mt-1 text-sm leading-6 text-[#56645a]">{text}</p></div></div>)}
+    </div>
+  </section>
+  <SafetyStrip />
+</BaseLayout>

@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+---
+<section class="bg-[#f1b946] py-5 text-[#0b251b]" aria-label="Safety reminder">
+  <div class="container-site flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex items-start gap-3">
+      <Icon name="alert" size={22} class="mt-.5 shrink-0" />
+      <p class="text-sm font-bold leading-6"><strong>Lists support judgement; they do not replace it.</strong> Check current local weather, alerts, regulations, fire status, wildlife guidance and your group’s ability.</p>
+    </div>
+    <a class="inline-flex shrink-0 items-center gap-1 text-xs font-black uppercase tracking-[.08em] underline underline-offset-4" href="/safety/">Safety notes <Icon name="arrow" size={15} /></a>
+  </div>
+</section>

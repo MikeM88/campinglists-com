@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuickStart from '../components/QuickStart.astro';
+import Icon from '../components/Icon.astro';
+import SafetyStrip from '../components/SafetyStrip.astro';
+import { templates } from '../data/templates';
+import { guides } from '../data/guides';
+
+const schema = {
+  '@context':'https://schema.org', '@type':'SoftwareApplication',
+  name:'Camping Lists — Personalized Camping Checklist Builder',
+  url:'https://campinglists.com/build/', applicationCategory:'TravelApplication', operatingSystem:'Web browser',
+  isAccessibleForFree:true, offers:{'@type':'Offer', price:'0', priceCurrency:'USD'},
+  description:'Build a trip-specific camping checklist based on camping style, people, conditions, cooking and activities.',
+  featureList:['Personalized checklist generation','Local browser saving','Print support','CSV export','Shareable list links','Item assignment','Multi-stage trip workflow']
+};
+---
+<BaseLayout title="Camping checklist builder for the trip you’re actually taking" description="Build a personalized, reusable camping checklist from your trip type, people, weather, site and activities. Plan, pack, camp, pack up and improve it next time." imageAlt="Family organizing camping gear into bins at a lakeside campsite" schema={schema}>
+  <section class="relative isolate min-h-[780px] overflow-hidden bg-[#0b251b] text-white lg:min-h-[720px]">
+    <picture class="absolute inset-0 -z-20">
+      <source type="image/avif" srcset="/images/hero-camp-960.avif 960w, /images/hero-camp-1536.avif 1536w" sizes="100vw" />
+      <source type="image/webp" srcset="/images/hero-camp-960.webp 960w, /images/hero-camp-1536.webp 1536w" sizes="100vw" />
+      <img src="/images/hero-camp.jpg" alt="" class="h-full w-full object-cover object-[62%_center]" width="1536" height="864" fetchpriority="high" />
+    </picture>
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,24,17,.95)_0%,rgba(5,24,17,.82)_38%,rgba(5,24,17,.2)_73%,rgba(5,24,17,.35)_100%)]"></div>
+    <div class="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-[#0b251b]/70 to-transparent"></div>
+
+    <div class="container-site grid gap-12 pb-20 pt-20 lg:grid-cols-[1.05fr_.72fr] lg:items-center lg:gap-20 lg:pb-24 lg:pt-24">
+      <div class="max-w-[690px]">
+        <p class="eyebrow eyebrow-light">The intelligent camping list</p>
+        <h1 class="mt-5 text-[clamp(3.25rem,7.5vw,6.6rem)] font-black leading-[.86] tracking-[-.065em]">Pack for <span class="text-[#f1b946]">this trip.</span><br />Not every trip.</h1>
+        <p class="mt-7 max-w-[590px] text-lg font-medium leading-8 text-[#eef0e7] sm:text-xl">Tell us where your comfort ends and your conditions begin. We’ll build one practical list for the people, weather, campsite and plans you actually have.</p>
+        <div class="mt-7 flex flex-wrap gap-3 text-xs font-bold text-[#dce5dc]">
+          <span class="flex items-center gap-2 rounded-full border border-white/20 bg-black/15 px-3 py-2"><Icon name="check" size={15} class="text-[#f1b946]" /> 90-second setup</span>
+          <span class="flex items-center gap-2 rounded-full border border-white/20 bg-black/15 px-3 py-2"><Icon name="save" size={15} class="text-[#f1b946]" /> Reusable</span>
+          <span class="flex items-center gap-2 rounded-full border border-white/20 bg-black/15 px-3 py-2"><Icon name="printer" size={15} class="text-[#f1b946]" /> Works offline on paper</span>
+        </div>
+      </div>
+      <div class="lg:pt-4"><QuickStart /></div>
+    </div>
+  </section>
+
+  <section class="border-b border-[#d9d8cd] bg-[#fbf9f3] py-7">
+    <div class="container-site grid gap-4 text-center sm:grid-cols-3 sm:text-left">
+      <div class="flex items-center justify-center gap-3 sm:justify-start"><strong class="text-2xl font-black text-[#173f2e]">100+</strong><span class="text-xs font-bold leading-4 text-[#5f6b63]">structured gear<br/>and task records</span></div>
+      <div class="flex items-center justify-center gap-3 sm:justify-start"><strong class="text-2xl font-black text-[#173f2e]">5</strong><span class="text-xs font-bold leading-4 text-[#5f6b63]">trip moments<br/>in one list</span></div>
+      <div class="flex items-center justify-center gap-3 sm:justify-start"><strong class="text-2xl font-black text-[#173f2e]">0</strong><span class="text-xs font-bold leading-4 text-[#5f6b63]">sign-ups between<br/>you and a list</span></div>
+    </div>
+  </section>
+
+  <section class="section-pad topo-pattern overflow-hidden">
+    <div class="container-site">
+      <div class="grid items-end gap-8 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow">One living checklist</p>
+          <h2 class="mt-4 max-w-2xl text-[clamp(2.5rem,5vw,4.6rem)] font-black leading-[.95] text-[#0b251b]">Useful from “should we?” to <span class="marker-underline">“gear is dry.”</span></h2>
+        </div>
+        <p class="max-w-xl text-base leading-7 text-[#5f6b63] lg:justify-self-end">Most lists stop at the car boot. Camping Lists carries the decisions into arrival, the overnight reset, a clean departure and the maintenance that makes next time easier.</p>
+      </div>
+
+      <div class="relative mt-14 grid gap-4 md:grid-cols-5">
+        <div class="absolute left-[8%] right-[8%] top-6 hidden border-t-2 border-dashed border-[#b6c3a4] md:block"></div>
+        {[
+          ['map','01','Plan','Rules, route, forecast and a real Plan B.'],
+          ['pack','02','Pack','Personal, shared, consumable and assigned.'],
+          ['tent','03','Camp','Site scan, setup and a nightly reset.'],
+          ['leaf','04','Pack up','Keys, cold fire and a two-person sweep.'],
+          ['rotate','05','Improve','Dry, repair, restock and record what changed.']
+        ].map(([icon,num,title,text]) => (
+          <div class="relative rounded-2xl border border-[#d9d8cd] bg-[#fbf9f3] p-5 pt-14">
+            <span class="absolute left-5 top-4 grid h-10 w-10 place-items-center rounded-full bg-[#173f2e] text-white ring-8 ring-[#f4f0e5]"><Icon name={icon} size={19} /></span>
+            <span class="text-[.65rem] font-black tracking-[.14em] text-[#dd6335]">{num}</span>
+            <h3 class="mt-1 text-xl font-black text-[#0b251b]">{title}</h3>
+            <p class="mt-2 text-sm leading-6 text-[#5f6b63]">{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad bg-[#173f2e] text-white">
+    <div class="container-site grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+      <div class="relative overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#0b251b] p-5 shadow-2xl sm:p-7">
+        <div class="mb-6 flex items-center justify-between">
+          <div><p class="text-[.65rem] font-black uppercase tracking-[.15em] text-[#f1b946]">Saturday departure · 07:30</p><h3 class="mt-1 text-2xl font-black">Lake weekend</h3></div>
+          <div class="grid h-14 w-14 place-items-center rounded-full border-[5px] border-[#f1b946] text-xs font-black">72%</div>
+        </div>
+        <div class="mb-5 h-2 overflow-hidden rounded-full bg-white/10"><div class="h-full w-[72%] rounded-full bg-[#f1b946]"></div></div>
+        <div class="grid gap-2.5">
+          {[
+            ['check','Tent poles','Morgan','Essential'],
+            ['check','Sleeping pads × 4','Alex','Essential'],
+            ['cloudRain','Kids’ rain layers × 2','Morgan','Weather'],
+            ['stove','Stove fuel','Unassigned','Essential'],
+            ['dog','Dog food + reserve','Alex','Per pet']
+          ].map(([icon,item,owner,tag], i) => (
+            <div class:list={['flex items-center gap-3 rounded-xl border p-3', i < 2 ? 'border-white/10 bg-white/5 opacity-60' : 'border-white/15 bg-white/[.08]']}>
+              <span class:list={['grid h-9 w-9 shrink-0 place-items-center rounded-lg', i < 2 ? 'bg-[#64825e] text-white' : 'bg-[#f4f0e5] text-[#173f2e]']}><Icon name={icon} size={17} /></span>
+              <div class="min-w-0 flex-1"><p class:list={['truncate text-sm font-extrabold', i < 2 && 'line-through']}>{item}</p><p class="mt-.5 text-[.67rem] text-[#b9c7bb]">{owner}</p></div>
+              <span class="rounded-full border border-white/15 px-2 py-1 text-[.6rem] font-extrabold text-[#f7d9a0]">{tag}</span>
+            </div>
+          ))}
+        </div>
+        <div class="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-[#dd6335]/20 blur-3xl"></div>
+      </div>
+      <div>
+        <p class="eyebrow eyebrow-light">Not a printable with pixels</p>
+        <h2 class="mt-4 text-[clamp(2.5rem,5vw,4.5rem)] font-black leading-[.95]">Every item knows <span class="text-[#f1b946]">why it’s there.</span></h2>
+        <p class="mt-6 max-w-xl text-lg leading-8 text-[#ced9ce]">Priority, quantity, owner, weather relevance and trip stage turn a giant list into a decision system.</p>
+        <div class="mt-8 grid gap-5 sm:grid-cols-2">
+          {[
+            ['users','Personal or shared','Stop four people packing four stoves.'],
+            ['cloudRain','Condition-aware','Rain gear appears because rain does.'],
+            ['weight','Quantity-aware','Scale people, nights, children and pets.'],
+            ['edit','Yours to change','Remove, add, assign, save, share and reuse.']
+          ].map(([icon,title,text]) => <div class="flex gap-3"><Icon name={icon} class="mt-1 shrink-0 text-[#f1b946]" /><div><h3 class="text-base font-black">{title}</h3><p class="mt-1 text-sm leading-6 text-[#b9c7bb]">{text}</p></div></div>)}
+        </div>
+        <a class="btn mt-9 bg-[#f1b946] text-[#0b251b] hover:bg-white" href="/methodology/">See how the system works <Icon name="arrow" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad bg-[#fbf9f3]">
+    <div class="container-site">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div><p class="eyebrow">Start closer to your trip</p><h2 class="mt-3 text-4xl font-black text-[#0b251b] sm:text-5xl">Field-tested starting points</h2></div>
+        <a href="/checklists/" class="inline-flex items-center gap-2 text-sm font-black text-[#b94720] underline underline-offset-4">See all checklists <Icon name="arrow" size={16}/></a>
+      </div>
+      <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {templates.slice(0,4).map((template, i) => (
+          <a href={`/checklists/${template.slug}/`} class="card card-lift group overflow-hidden no-underline">
+            <div class="relative aspect-[4/2.65] overflow-hidden">
+              <img src={template.image} alt="" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" loading="lazy" width="720" height="480" />
+              <span class="absolute left-3 top-3 rounded-full bg-[#fbf9f3]/95 px-2.5 py-1 text-[.62rem] font-black uppercase tracking-[.1em] text-[#173f2e]">0{i+1}</span>
+            </div>
+            <div class="p-5"><p class="text-[.65rem] font-black uppercase tracking-[.13em] text-[#dd6335]">{template.eyebrow}</p><h3 class="mt-2 text-xl font-black text-[#0b251b]">{template.name}</h3><p class="mt-2 text-sm leading-6 text-[#5f6b63]">{template.short}</p><span class="mt-4 inline-flex items-center gap-1 text-xs font-black text-[#b94720]">Open template <Icon name="arrow" size={14}/></span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad border-y border-[#d9d8cd] bg-[#f4f0e5]">
+    <div class="container-site grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+      <div>
+        <p class="eyebrow">Real problem, useful answer</p>
+        <h2 class="mt-4 text-[clamp(2.3rem,4vw,3.8rem)] font-black leading-[1] text-[#0b251b]">Campers don’t need a longer list. They need <span class="marker-underline">less uncertainty.</span></h2>
+        <p class="mt-5 text-base leading-7 text-[#5f6b63]">Across camping forums, the same patterns repeat: dedicated bins make departure easier; generic mega-lists cause overpacking; weather and children change the load; group spreadsheets fail when ownership is vague; and the best list is the one edited after each trip.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {[
+          ['“Did I pack it—or just think about it?”','Physical packed status, not mental intent.'],
+          ['“Who was bringing the stove?”','One named owner for every shared item.'],
+          ['“Why did all of this come home unused?”','Priority filters and a post-trip review.'],
+          ['“Where did I put the lighter?”','Categories, assignment and concise item notes.']
+        ].map(([q,a]) => <div class="rounded-2xl border border-[#d9d8cd] bg-[#fbf9f3] p-5"><p class="text-lg font-black leading-6 text-[#173f2e]">{q}</p><p class="mt-3 text-sm leading-6 text-[#5f6b63]">{a}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad bg-[#fbf9f3]">
+    <div class="container-site">
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="relative min-h-[390px] overflow-hidden rounded-[1.5rem] bg-[#0b251b] p-7 text-white lg:row-span-2">
+          <picture class="absolute inset-0"><source type="image/avif" srcset="/images/camp-kitchen-720.avif 720w"/><img src="/images/camp-kitchen.jpg" alt="One-pot camp meal cooking on a two-burner stove" class="h-full w-full object-cover opacity-45" loading="lazy" width="1536" height="1024"/></picture>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#071d15] via-[#071d15]/40 to-transparent"></div>
+          <div class="relative flex h-full flex-col justify-end"><p class="eyebrow eyebrow-light">Camp kitchen</p><h2 class="mt-3 text-3xl font-black">Plan meals, then ingredients.</h2><p class="mt-3 text-sm leading-6 text-[#e1e8e1]">Turn people and meals into one grocery list—and account for cooler space, fuel, water and cleanup.</p><a class="btn mt-5 w-fit bg-[#f1b946] text-[#0b251b]" href="/guides/camping-food-plan/">Read the food guide <Icon name="arrow" size={16}/></a></div>
+        </div>
+        <a href="/tools/water-planner/" class="card card-lift flex min-h-[180px] items-center gap-5 p-6 no-underline"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#dce8df] text-[#173f2e]"><Icon name="droplet" size={27}/></span><div><p class="text-[.65rem] font-black uppercase tracking-[.12em] text-[#dd6335]">Free tool</p><h3 class="mt-1 text-2xl font-black text-[#0b251b]">Water planner</h3><p class="mt-2 text-sm leading-6 text-[#5f6b63]">A transparent frontcountry estimate with weather, activity and pet prompts.</p></div></a>
+        <a href="/tools/fuel-calculator/" class="card card-lift flex min-h-[180px] items-center gap-5 p-6 no-underline"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#ffe2d4] text-[#b94720]"><Icon name="fire" size={27}/></span><div><p class="text-[.65rem] font-black uppercase tracking-[.12em] text-[#dd6335]">Free tool</p><h3 class="mt-1 text-2xl font-black text-[#0b251b]">Fuel estimator</h3><p class="mt-2 text-sm leading-6 text-[#5f6b63]">Count real boils and simmer time, then add a visible conditions reserve.</p></div></a>
+        <a href="/gear-library/" class="card card-lift flex min-h-[180px] items-center gap-5 p-6 no-underline"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#e7eadb] text-[#173f2e]"><Icon name="pack" size={27}/></span><div><p class="text-[.65rem] font-black uppercase tracking-[.12em] text-[#dd6335]">Structured knowledge</p><h3 class="mt-1 text-2xl font-black text-[#0b251b]">Gear library</h3><p class="mt-2 text-sm leading-6 text-[#5f6b63]">Know why an item appears, when it matters and whether it is shared.</p></div></a>
+        <a href="/methodology/" class="card card-lift flex min-h-[180px] items-center gap-5 p-6 no-underline"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#f5e7bf] text-[#765710]"><Icon name="spark" size={27}/></span><div><p class="text-[.65rem] font-black uppercase tracking-[.12em] text-[#dd6335]">No black box</p><h3 class="mt-1 text-2xl font-black text-[#0b251b]">Our method</h3><p class="mt-2 text-sm leading-6 text-[#5f6b63]">See inclusion rules, source standards, quantities and safety limits.</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <SafetyStrip />
+
+  <section class="section-pad bg-[#f4f0e5]">
+    <div class="container-site">
+      <div class="grid gap-6 lg:grid-cols-[.75fr_1.25fr]">
+        <div><p class="eyebrow">Cornerstone field guides</p><h2 class="mt-4 text-4xl font-black leading-[1] text-[#0b251b] sm:text-5xl">Read less.<br/>Leave better prepared.</h2><p class="mt-5 max-w-md text-base leading-7 text-[#5f6b63]">Five deep guides support the system without producing dozens of near-identical listicles.</p><a href="/guides/" class="btn btn-dark mt-7">Browse every guide <Icon name="arrow" size={16}/></a></div>
+        <div class="grid gap-3">
+          {guides.map((guide, i) => <a href={`/guides/${guide.slug}/`} class="group grid gap-3 rounded-2xl border border-[#d9d8cd] bg-[#fbf9f3] p-5 no-underline transition hover:border-[#64825e] sm:grid-cols-[48px_1fr_auto] sm:items-center"><span class="text-2xl font-black text-[#b6c3a4]">0{i+1}</span><div><p class="text-[.63rem] font-black uppercase tracking-[.12em] text-[#dd6335]">{guide.category} · {guide.readingTime}</p><h3 class="mt-1 text-lg font-black text-[#0b251b] group-hover:text-[#b94720]">{guide.title}</h3></div><Icon name="arrow" class="hidden text-[#b94720] sm:block"/></a>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-[#dd6335] py-20 text-white">
+    <div class="pointer-events-none absolute inset-0 topo-pattern opacity-60"></div>
+    <div class="container-site relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+      <div><p class="text-xs font-black uppercase tracking-[.16em] text-[#ffe0ce]">Your next trip starts here</p><h2 class="mt-3 max-w-3xl text-[clamp(2.6rem,5vw,4.8rem)] font-black leading-[.92]">Build the list now. Improve it in the field.</h2></div>
+      <a class="btn shrink-0 bg-[#0b251b] px-6 text-white hover:bg-[#173f2e]" href="/build/">Start my checklist <Icon name="arrow" size={18}/></a>
+    </div>
+  </section>
+</BaseLayout>

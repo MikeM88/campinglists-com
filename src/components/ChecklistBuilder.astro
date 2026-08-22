@@ -1,0 +1,407 @@
+---
+import Icon from './Icon.astro';
+import { checklistItems, stages } from '../data/checklist';
+---
+<div id="checklist-app" class="container-site py-8 lg:py-12">
+  <script is:inline id="checklist-data" type="application/json" set:html={JSON.stringify({ items: checklistItems, stages }).replace(/</g, '\u003c')} />
+
+  <div class="no-print mb-7 flex flex-col gap-5 border-b border-[#d9d8cd] pb-7 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="eyebrow">Interactive trip list</p>
+      <h1 class="mt-3 text-[clamp(2.4rem,5vw,4.5rem)] font-black leading-[.93] text-[#0b251b]">Your camping command board</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-[#5f6b63] sm:text-base">Personalize the trip, then check, assign, edit, print, share a snapshot and improve the list after you get home.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="btn btn-light btn-small" data-action="share"><Icon name="share" size={16}/> Share</button>
+      <button type="button" class="btn btn-light btn-small" data-action="export"><Icon name="download" size={16}/> CSV</button>
+      <button type="button" class="btn btn-dark btn-small" data-action="print"><Icon name="printer" size={16}/> Print</button>
+    </div>
+  </div>
+
+  <div class="print-only mb-6 hidden border-b-2 border-black pb-4">
+    <p class="text-xs font-bold uppercase">CampingLists.com</p>
+    <h1 id="print-title" class="text-3xl font-black">Camping checklist</h1>
+    <p id="print-profile" class="mt-2 text-sm"></p>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[330px_minmax(0,1fr)]">
+    <aside class="no-print lg:sticky lg:top-[90px] lg:self-start">
+      <details id="profile-panel" class="card overflow-hidden">
+        <summary class="flex cursor-pointer items-center justify-between gap-3 p-5">
+          <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#e7eadb] text-[#173f2e]"><Icon name="edit" size={19}/></span><div><p class="text-[.64rem] font-black uppercase tracking-[.12em] text-[#dd6335]">Trip profile</p><h2 class="text-lg font-black text-[#0b251b]">Make it specific</h2></div></div>
+          <span class="lg:hidden"><Icon name="chevron" /></span>
+        </summary>
+        <form id="profile-form" class="grid gap-4 border-t border-[#d9d8cd] p-5">
+          <label><span class="field-label">Trip name</span><input class="field" name="tripName" placeholder="Lake weekend" /></label>
+          <div class="grid grid-cols-2 gap-3">
+            <label><span class="field-label">Start date</span><input class="field" name="date" type="date" /></label>
+            <label><span class="field-label">Nights</span><input class="field" name="nights" type="number" min="1" max="30" /></label>
+          </div>
+          <label><span class="field-label">Location</span><input class="field" name="location" placeholder="Campground or region" /></label>
+          <label><span class="field-label">Camping style</span><select class="select-field" name="type"><option value="car">Car camping</option><option value="tent">Tent camping</option><option value="backpacking">Backpacking</option><option value="campervan">Campervan / RV</option><option value="festival">Festival camping</option><option value="winter">Winter camping</option></select></label>
+          <div class="grid grid-cols-3 gap-2">
+            <label><span class="field-label">Adults</span><input class="field" name="adults" type="number" min="1" max="20" /></label>
+            <label><span class="field-label">Children</span><input class="field" name="children" type="number" min="0" max="20" /></label>
+            <label><span class="field-label">Dogs</span><input class="field" name="pets" type="number" min="0" max="10" /></label>
+          </div>
+          <label><span class="field-label">Camper names <span class="font-medium text-[#748078]">(comma separated)</span></span><input class="field" name="names" placeholder="Morgan, Alex" /></label>
+          <label><span class="field-label">Cooking</span><select class="select-field" name="cook"><option value="stove">Camp stove</option><option value="fire">Fire where permitted + backup</option><option value="nocook">No-cook</option></select></label>
+          <fieldset>
+            <legend class="field-label">Conditions & plans</legend>
+            <div class="grid grid-cols-2 gap-2 text-[.72rem] font-bold">
+              {[
+                ['rain','Rain'],['cold','Cold nights'],['hot','Hot weather'],['storm','Storm risk'],
+                ['no-water','No potable tap'],['no-toilet','No toilet'],['power','Powered site'],['cooler','Cooler food'],
+                ['wildlife','Food-storage rules'],['bugs','Bugs / ticks'],['hiking','Day hiking'],['swimming','Swimming'],
+                ['paddling','Paddling'],['photography','Photography'],['beach','Beach / sand']
+              ].map(([value,label]) => <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9d8cd] bg-white px-2.5 py-2 hover:border-[#64825e]"><input type="checkbox" name="conditions" value={value} class="accent-[#dd6335]" /> {label}</label>)}
+            </div>
+          </fieldset>
+          <button class="btn btn-primary w-full" type="submit"><Icon name="spark" size={17}/> Update my list</button>
+          <p class="text-center text-[.67rem] leading-4 text-[#69736c]">Changing the profile keeps checks for items still on the list.</p>
+        </form>
+      </details>
+
+      <div class="mt-4 rounded-2xl border border-[#d9d8cd] bg-[#e7eadb] p-4">
+        <div class="flex items-center gap-2 text-[#173f2e]"><Icon name="save" size={17}/><strong id="save-status" class="text-xs">Saved on this device</strong></div>
+        <p class="mt-2 text-[.68rem] leading-5 text-[#506055]">No account or cloud sync. A share link is a portable snapshot, not live collaboration.</p>
+      </div>
+    </aside>
+
+    <section class="min-w-0">
+      <div class="card overflow-hidden">
+        <div class="bg-[#173f2e] p-5 text-white sm:p-6">
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><p id="trip-kicker" class="text-[.64rem] font-black uppercase tracking-[.14em] text-[#f1b946]">Your trip</p><h2 id="trip-heading" class="mt-1 text-3xl font-black">Camping checklist</h2><p id="trip-subtitle" class="mt-1 text-xs text-[#c8d4ca]"></p></div>
+            <div class="flex items-center gap-4">
+              <div class="text-right"><p id="progress-label" class="text-2xl font-black">0%</p><p id="progress-count" class="text-[.67rem] font-bold text-[#c8d4ca]">0 of 0 complete</p></div>
+              <svg viewBox="0 0 44 44" class="h-14 w-14 -rotate-90" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="5"/><circle id="progress-ring" cx="22" cy="22" r="18" fill="none" stroke="#f1b946" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+            </div>
+          </div>
+          <div class="mt-5 h-2 overflow-hidden rounded-full bg-white/10"><div id="progress-bar" class="h-full w-0 rounded-full bg-[#f1b946] transition-[width] duration-300"></div></div>
+        </div>
+
+        <nav id="stage-nav" class="no-print grid grid-cols-5 overflow-x-auto border-b border-[#d9d8cd] bg-[#fbf9f3]" aria-label="Checklist stage">
+          {stages.map((stage) => <button type="button" data-stage={stage.id} class="stage-button min-w-[88px] border-r border-[#d9d8cd] px-2 py-3 text-center last:border-r-0"><span class="block text-xs font-black text-[#173f2e]">{stage.label}</span><span class="mt-1 hidden text-[.61rem] text-[#6c786f] sm:block">{stage.hint}</span></button>)}
+        </nav>
+
+        <div class="no-print grid gap-3 border-b border-[#d9d8cd] bg-[#f4f0e5] p-4 sm:grid-cols-[1fr_auto_auto]">
+          <label class="relative"><span class="sr-only">Search list</span><Icon name="search" size={17} class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#758078]"/><input id="list-search" class="field pl-9" type="search" placeholder="Search this list" /></label>
+          <select id="priority-filter" class="select-field min-w-[150px]" aria-label="Filter by priority"><option value="all">All priorities</option><option value="essential">Essential</option><option value="recommended">Recommended</option><option value="optional">Optional</option></select>
+          <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-[#c9cbbf] bg-white px-3 text-xs font-extrabold"><input id="hide-complete" type="checkbox" class="accent-[#dd6335]"/> Hide done</label>
+        </div>
+
+        <div id="safety-summary" class="no-print hidden border-b border-[#efc685] bg-[#fff4cf] p-4 text-xs leading-5 text-[#5d4614]"></div>
+        <div id="list-root" class="min-h-[320px] bg-[#fbf9f3] p-4 sm:p-5" aria-live="polite"></div>
+
+        <div class="no-print flex flex-col gap-3 border-t border-[#d9d8cd] bg-[#f4f0e5] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-light btn-small" data-action="add"><Icon name="plus" size={15}/> Add item</button>
+            <button type="button" class="btn btn-light btn-small" data-action="uncheck-stage"><Icon name="rotate" size={15}/> Clear stage</button>
+          </div>
+          <button type="button" class="text-xs font-bold text-[#8c3e24] underline underline-offset-4" data-action="reset">Start over</button>
+        </div>
+      </div>
+
+      <details id="removed-panel" class="no-print card mt-4 hidden">
+        <summary class="flex cursor-pointer items-center justify-between p-4 text-sm font-black text-[#173f2e]"><span>Removed items (<span id="removed-count">0</span>)</span><Icon name="chevron" size={17}/></summary>
+        <div id="removed-root" class="grid gap-2 border-t border-[#d9d8cd] p-4"></div>
+      </details>
+
+      <section id="review-panel" class="no-print card mt-4 overflow-hidden">
+        <div class="flex items-start gap-3 bg-[#e7eadb] p-5"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#173f2e] text-white"><Icon name="rotate" size={18}/></span><div><p class="text-[.64rem] font-black uppercase tracking-[.12em] text-[#b94720]">Close the loop</p><h2 class="text-xl font-black text-[#0b251b]">Make the next trip easier</h2><p class="mt-1 text-xs leading-5 text-[#536158]">Write it at camp or while unloading. These notes stay with this saved list.</p></div></div>
+        <div class="grid gap-4 p-5 sm:grid-cols-2">
+          <label><span class="field-label">What did we miss?</span><textarea id="review-missed" class="textarea-field" placeholder="A dry dish towel, second lighter…"></textarea></label>
+          <label><span class="field-label">What came home unused?</span><textarea id="review-unused" class="textarea-field" placeholder="Extra pan, second pair of shoes…"></textarea></label>
+          <label class="sm:col-span-2"><span class="field-label">Repairs and restocks</span><textarea id="review-repairs" class="textarea-field min-h-[5.5rem]" placeholder="Patch pad, replace batteries, wash cooler…"></textarea></label>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <dialog id="add-dialog" class="m-auto w-[min(92vw,520px)] rounded-2xl border border-[#d9d8cd] bg-[#fbf9f3] p-0 shadow-2xl backdrop:bg-[#0b251b]/65">
+    <form id="add-form" method="dialog">
+      <div class="flex items-center justify-between border-b border-[#d9d8cd] p-5"><div><p class="text-[.64rem] font-black uppercase tracking-[.12em] text-[#dd6335]">Custom gear or task</p><h2 class="text-xl font-black text-[#0b251b]">Add to this trip</h2></div><button type="button" class="grid h-10 w-10 place-items-center rounded-full border border-[#d9d8cd] bg-white" data-action="close-dialog" aria-label="Close"><Icon name="close"/></button></div>
+      <div class="grid gap-4 p-5">
+        <label><span class="field-label">Item name</span><input class="field" name="name" required /></label>
+        <div class="grid grid-cols-2 gap-3"><label><span class="field-label">Category</span><input class="field" name="category" value="My extras" /></label><label><span class="field-label">Stage</span><select class="select-field" name="stage"><option value="plan">Plan</option><option value="pack" selected>Pack</option><option value="camp">At camp</option><option value="leave">Pack up</option><option value="reset">Reset</option></select></label></div>
+        <label><span class="field-label">Note <span class="font-medium text-[#748078]">(optional)</span></span><input class="field" name="why" placeholder="Why or when it matters" /></label>
+        <button class="btn btn-primary" type="submit">Add item <Icon name="plus" size={16}/></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="no-print pointer-events-none fixed bottom-5 left-1/2 z-[90] -translate-x-1/2 translate-y-6 rounded-full bg-[#0b251b] px-4 py-3 text-xs font-bold text-white opacity-0 shadow-xl transition"></div>
+</div>
+
+<script>
+  type BaseItem = {
+    id:string; name:string; category:string; stage:string; priority:string; why:string; types?:string[]; conditions?:string[]; conditionMode?:'any'|'all'; tags?:string[]; qty?:number; qtyRule?:string; shared?:boolean; consumable?:boolean; safety?:boolean;
+  };
+  type Profile = { tripName:string; date:string; location:string; type:string; nights:number; adults:number; children:number; pets:number; names:string; cook:string; conditions:string[] };
+  type ListItem = BaseItem & { checked:boolean; assigned:string; quantity:number; custom?:boolean };
+  type AppState = { profile:Profile; list:ListItem[]; removed:string[]; stage:string; review:{missed:string;unused:string;repairs:string} };
+
+  const dataNode = document.querySelector<HTMLScriptElement>('#checklist-data');
+  const data = JSON.parse(dataNode?.textContent || '{"items":[],"stages":[]}') as {items:BaseItem[]; stages:{id:string;label:string;hint:string}[]};
+  const root = document.querySelector<HTMLElement>('#checklist-app');
+  const listRoot = document.querySelector<HTMLElement>('#list-root');
+  const form = document.querySelector<HTMLFormElement>('#profile-form');
+  const toast = document.querySelector<HTMLElement>('#toast');
+  const storeKey = 'campinglists-current-v1';
+  let search = '';
+  let priority = 'all';
+  let hideComplete = false;
+
+  const params = new URLSearchParams(location.search);
+  const numParam = (key:string, fallback:number) => Math.max(0, Number(params.get(key) ?? fallback) || fallback);
+  const defaultProfile:Profile = {
+    tripName: params.get('trip') || '', date: params.get('date') || '', location: params.get('location') || '',
+    type: params.get('type') || 'car', nights: Math.max(1,numParam('nights',2)), adults: Math.max(1,numParam('adults',2)),
+    children: numParam('children',0), pets: numParam('pets',0), names: params.get('names') || '', cook: params.get('cook') || 'stove',
+    conditions: params.getAll('conditions').flatMap(v => v.split(',')).filter(Boolean)
+  };
+
+  function conditionSet(profile:Profile) {
+    const set = new Set(profile.conditions);
+    set.add(profile.cook);
+    if (profile.children > 0) set.add('kids');
+    if (profile.pets > 0) set.add('dogs');
+    if (profile.adults + profile.children > 1) set.add('group');
+    if (profile.type === 'winter') set.add('cold');
+    if (profile.type === 'festival') set.add('festival');
+    return set;
+  }
+  function quantityFor(item:BaseItem, profile:Profile) {
+    const people = profile.adults + profile.children;
+    if (item.qtyRule === 'person') return Math.max(1,people);
+    if (item.qtyRule === 'adult') return Math.max(1,profile.adults);
+    if (item.qtyRule === 'child') return Math.max(1,profile.children);
+    if (item.qtyRule === 'pet') return Math.max(1,profile.pets);
+    if (item.qtyRule === 'day') return Math.max(1,(item.category === 'Pets' ? profile.pets : people) * (profile.nights + 1));
+    return item.qty || 1;
+  }
+  function applicable(item:BaseItem, profile:Profile) {
+    if (item.types?.length && !item.types.includes(profile.type)) return false;
+    if (!item.conditions?.length) return true;
+    const conditions = conditionSet(profile);
+    return item.conditionMode === 'all' ? item.conditions.every(c => conditions.has(c)) : item.conditions.some(c => conditions.has(c));
+  }
+  function makeList(profile:Profile, previous:ListItem[] = [], recalculateQuantities = false) {
+    const prior = new Map(previous.map(item => [item.id,item]));
+    return data.items.filter(item => applicable(item,profile)).map(item => {
+      const old = prior.get(item.id);
+      const quantity = recalculateQuantities ? quantityFor(item,profile) : (old?.quantity ?? quantityFor(item,profile));
+      return {...item, checked: old?.checked || false, assigned: old?.assigned || '', quantity};
+    });
+  }
+
+  let state:AppState = { profile:defaultProfile, list:[], removed:[], stage:'pack', review:{missed:'',unused:'',repairs:''} };
+
+  function decodeShare() {
+    if (!location.hash.startsWith('#list=')) return false;
+    try {
+      const encoded = location.hash.slice(6).replace(/-/g,'+').replace(/_/g,'/');
+      const padded = encoded + '='.repeat((4 - encoded.length % 4) % 4);
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      const decoded = new TextDecoder().decode(bytes);
+      const shared = JSON.parse(decoded);
+      state.profile = {...defaultProfile,...shared.p};
+      state.list = makeList(state.profile);
+      const changes = new Map<string, any[]>(shared.s || []);
+      state.list = state.list.map(item => {
+        const change = changes.get(item.id);
+        return change ? {...item,checked:!!change[1],assigned:change[2] || '',quantity:change[3] || item.quantity} : item;
+      });
+      state.list.push(...(shared.c || []));
+      state.removed = shared.x || [];
+      state.review = {...state.review,...(shared.r || {})};
+      state.stage = shared.g || 'pack';
+      return true;
+    } catch { return false; }
+  }
+  function loadLocal() {
+    if (params.toString() || location.hash) return false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (!saved?.profile || !Array.isArray(saved?.list)) return false;
+      state = {...state,...saved}; return true;
+    } catch { return false; }
+  }
+  if (!decodeShare() && !loadLocal()) state.list = makeList(state.profile);
+
+  function save() {
+    try {
+      localStorage.setItem(storeKey,JSON.stringify(state));
+      const status = document.querySelector<HTMLElement>('#save-status');
+      if (status) status.textContent = `Saved on this device · ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
+    } catch {}
+  }
+  let saveTimer:number;
+  function queueSave(){ window.clearTimeout(saveTimer); saveTimer = window.setTimeout(save,180); }
+  function showToast(message:string) {
+    if (!toast) return; toast.textContent = message; toast.classList.remove('translate-y-6','opacity-0');
+    window.setTimeout(() => toast.classList.add('translate-y-6','opacity-0'),2200);
+  }
+  function esc(value:unknown) { return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c] || c)); }
+  function owners() {
+    const named = state.profile.names.split(',').map(n => n.trim()).filter(Boolean);
+    if (named.length) return named;
+    const total = state.profile.adults + state.profile.children;
+    return Array.from({length:Math.min(total,12)},(_,i) => total === 1 ? 'Me' : `Camper ${i+1}`);
+  }
+  function priorityLabel(p:string){ return p.charAt(0).toUpperCase()+p.slice(1); }
+  function ownerOptions(current:string){ return ['','Group',...owners()].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(v || 'Unassigned')}</option>`).join(''); }
+
+  function itemHtml(item:ListItem) {
+    const tags = [item.shared ? 'Shared' : 'Personal', item.safety ? 'Safety' : '', item.consumable ? 'Consumable' : ''].filter(Boolean);
+    return `<article class="check-item ${item.checked?'is-checked':''} rounded-xl border border-[#d9d8cd] bg-white p-3.5 transition sm:p-4" data-id="${esc(item.id)}">
+      <div class="grid grid-cols-[auto_1fr_auto] gap-3">
+        <label class="relative mt-0.5 grid h-7 w-7 cursor-pointer place-items-center">
+          <input type="checkbox" data-field="checked" ${item.checked?'checked':''} class="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-lg border-2 border-[#a8b0a9] bg-white checked:border-[#173f2e] checked:bg-[#173f2e]" aria-label="Mark ${esc(item.name)} complete" />
+          <span class="pointer-events-none relative hidden text-sm font-black text-white peer-checked:block">✓</span>
+        </label>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2"><h4 class="item-name text-[.92rem] font-black leading-5 text-[#17241c]">${esc(item.name)}</h4><span class="pill pill-${esc(item.priority)}">${priorityLabel(item.priority)}</span>${item.custom?'<span class="pill">Custom</span>':''}</div>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">${tags.map(t=>`<span class="text-[.62rem] font-bold text-[#728078]">${esc(t)}</span>`).join('<span class="text-[#c3c9c3]">·</span>')}</div>
+          <details class="mt-2"><summary class="cursor-pointer text-[.68rem] font-extrabold text-[#b94720]">Why / packing note</summary><p class="mt-1.5 max-w-2xl text-xs leading-5 text-[#657169]">${esc(item.why || 'Added for this trip.')}</p></details>
+        </div>
+        <button type="button" data-action="remove-item" class="no-print grid h-8 w-8 place-items-center rounded-full text-[#7c877f] hover:bg-[#ffe7df] hover:text-[#a83e1d]" aria-label="Remove ${esc(item.name)}">×</button>
+      </div>
+      <div class="no-print mt-3 grid gap-2 border-t border-[#ecebe4] pt-3 sm:grid-cols-[150px_135px_1fr] sm:items-center">
+        <div class="flex items-center rounded-lg border border-[#d9d8cd] bg-[#fbf9f3]">
+          <button type="button" data-action="qty-minus" class="grid h-9 w-9 place-items-center text-lg font-bold" aria-label="Reduce quantity">−</button>
+          <span class="min-w-0 flex-1 text-center text-xs font-black" aria-label="Quantity">× <span data-value="qty">${item.quantity}</span></span>
+          <button type="button" data-action="qty-plus" class="grid h-9 w-9 place-items-center text-lg font-bold" aria-label="Increase quantity">+</button>
+        </div>
+        <select data-field="assigned" class="select-field min-h-9 py-1.5 text-xs" aria-label="Assign ${esc(item.name)}">${ownerOptions(item.assigned)}</select>
+        <p class="truncate text-[.66rem] text-[#7a847e]">${item.tags?.slice(0,3).map(esc).join(' · ') || 'trip item'}</p>
+      </div>
+      <div class="print-only mt-1 hidden text-[8pt] text-gray-600">Quantity: ${item.quantity}${item.assigned?` · Owner: ${esc(item.assigned)}`:''} · ${esc(item.why)}</div>
+    </article>`;
+  }
+
+  function render() {
+    if (!listRoot) return;
+    const active = state.list.filter(item => !state.removed.includes(item.id));
+    const stageItems = active.filter(item => item.stage === state.stage);
+    const visible = stageItems.filter(item => (priority === 'all' || item.priority === priority) && (!hideComplete || !item.checked) && (!search || `${item.name} ${item.category} ${item.why}`.toLowerCase().includes(search)));
+    const grouped = new Map<string,ListItem[]>();
+    visible.forEach(item => grouped.set(item.category,[...(grouped.get(item.category)||[]),item]));
+    listRoot.innerHTML = visible.length ? [...grouped].map(([category,items]) => `<section class="mb-7 last:mb-0"><div class="mb-3 flex items-center justify-between"><h3 class="text-[.72rem] font-black uppercase tracking-[.13em] text-[#173f2e]">${esc(category)}</h3><span class="text-[.65rem] font-bold text-[#79837c]">${items.filter(i=>i.checked).length}/${items.length}</span></div><div class="grid gap-2.5">${items.map(itemHtml).join('')}</div></section>`).join('') : `<div class="grid min-h-[280px] place-items-center text-center"><div><span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#e7eadb] text-2xl">✓</span><h3 class="mt-4 text-xl font-black text-[#173f2e]">Nothing to show here</h3><p class="mt-2 text-sm text-[#68736c]">Clear a filter, add an item or move to another trip stage.</p></div></div>`;
+
+    document.querySelectorAll<HTMLElement>('.stage-button').forEach(button => {
+      const isActive = button.dataset.stage === state.stage;
+      button.classList.toggle('bg-[#173f2e]',isActive); button.classList.toggle('text-white',isActive);
+      button.querySelectorAll('span').forEach(s => { s.classList.toggle('!text-white',isActive); });
+      button.setAttribute('aria-current',isActive?'step':'false');
+    });
+
+    const done = stageItems.filter(item=>item.checked).length;
+    const total = stageItems.length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    const setText = (q:string,text:string) => { const el=document.querySelector<HTMLElement>(q); if(el) el.textContent=text; };
+    setText('#progress-label',`${pct}%`); setText('#progress-count',`${done} of ${total} complete`);
+    const bar=document.querySelector<HTMLElement>('#progress-bar'); if(bar) bar.style.width=`${pct}%`;
+    const ring=document.querySelector<SVGCircleElement>('#progress-ring'); if(ring) ring.style.strokeDashoffset=String(113.1*(1-pct/100));
+    const stage = data.stages.find(s=>s.id===state.stage); setText('#trip-kicker',stage ? `${stage.label} · ${stage.hint}` : 'Your trip');
+    setText('#trip-heading',state.profile.tripName || 'My camping trip');
+    const people=state.profile.adults+state.profile.children; const type=state.profile.type.replace('car','car camping').replace('tent','tent camping');
+    setText('#trip-subtitle',[state.profile.location,`${state.profile.nights} night${state.profile.nights===1?'':'s'}`,`${people} camper${people===1?'':'s'}`,type].filter(Boolean).join(' · '));
+    setText('#print-title',state.profile.tripName || 'Camping checklist');
+    setText('#print-profile',[state.profile.date,state.profile.location,`${state.profile.nights} nights`,`${people} campers`,type].filter(Boolean).join(' · '));
+
+    const safety = stageItems.filter(i=>i.safety && !i.checked).length;
+    const safetyBox=document.querySelector<HTMLElement>('#safety-summary');
+    if(safetyBox){ safetyBox.classList.toggle('hidden',safety===0); safetyBox.innerHTML=safety?`<strong>${safety} safety-related ${safety===1?'item':'items'} still open in this stage.</strong> This count is a prompt, not a readiness judgement. Re-check current local conditions and rules.`:''; }
+    renderRemoved();
+  }
+
+  function renderRemoved(){
+    const panel=document.querySelector<HTMLElement>('#removed-panel'); const target=document.querySelector<HTMLElement>('#removed-root'); const count=document.querySelector<HTMLElement>('#removed-count');
+    const removed=state.list.filter(i=>state.removed.includes(i.id));
+    panel?.classList.toggle('hidden',removed.length===0); if(count)count.textContent=String(removed.length);
+    if(target) target.innerHTML=removed.map(item=>`<div class="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2"><span class="text-xs font-bold">${esc(item.name)}</span><button type="button" data-action="restore-item" data-id="${esc(item.id)}" class="text-xs font-black text-[#b94720]">Restore</button></div>`).join('');
+  }
+  function renderPrint(){
+    if(!listRoot)return;
+    const active=state.list.filter(item=>!state.removed.includes(item.id));
+    listRoot.innerHTML=data.stages.map(stage=>{
+      const stageItems=active.filter(item=>item.stage===stage.id); if(!stageItems.length)return '';
+      const grouped=new Map<string,ListItem[]>(); stageItems.forEach(item=>grouped.set(item.category,[...(grouped.get(item.category)||[]),item]));
+      return `<section class="print-stage"><h2 class="mb-3 border-b border-black pb-1 text-xl font-black">${esc(stage.label)}</h2>${[...grouped].map(([category,items])=>`<div class="mb-4"><h3 class="mb-1 text-[9pt] font-black uppercase tracking-wide">${esc(category)}</h3><div class="grid gap-1">${items.map(itemHtml).join('')}</div></div>`).join('')}</section>`;
+    }).join('');
+  }
+  function populateForm(){
+    if(!form)return;
+    (['tripName','date','location','type','nights','adults','children','pets','names','cook'] as const).forEach(key=>{ const input=form.elements.namedItem(key) as HTMLInputElement|HTMLSelectElement|null; if(input) input.value=String(state.profile[key] ?? ''); });
+    const conditions=new Set(state.profile.conditions); form.querySelectorAll<HTMLInputElement>('input[name="conditions"]').forEach(input=>input.checked=conditions.has(input.value));
+    (document.querySelector<HTMLTextAreaElement>('#review-missed')!).value=state.review.missed;
+    (document.querySelector<HTMLTextAreaElement>('#review-unused')!).value=state.review.unused;
+    (document.querySelector<HTMLTextAreaElement>('#review-repairs')!).value=state.review.repairs;
+  }
+  function readProfile():Profile {
+    const fd=new FormData(form!); return {tripName:String(fd.get('tripName')||''),date:String(fd.get('date')||''),location:String(fd.get('location')||''),type:String(fd.get('type')||'car'),nights:Math.max(1,Number(fd.get('nights'))||1),adults:Math.max(1,Number(fd.get('adults'))||1),children:Math.max(0,Number(fd.get('children'))||0),pets:Math.max(0,Number(fd.get('pets'))||0),names:String(fd.get('names')||''),cook:String(fd.get('cook')||'stove'),conditions:fd.getAll('conditions').map(String)};
+  }
+  function findItem(element:Element){ const card=element.closest<HTMLElement>('[data-id]'); return state.list.find(i=>i.id===card?.dataset.id); }
+
+  form?.addEventListener('submit',event=>{event.preventDefault(); state.profile=readProfile(); state.list=makeList(state.profile,state.list,true).concat(state.list.filter(i=>i.custom)); state.removed=state.removed.filter(id=>state.list.some(i=>i.id===id)); render(); queueSave(); showToast('Trip profile updated');});
+  document.querySelector('#stage-nav')?.addEventListener('click',event=>{ const button=(event.target as Element).closest<HTMLElement>('[data-stage]'); if(!button)return; state.stage=button.dataset.stage||'pack'; render(); queueSave(); });
+  listRoot?.addEventListener('change',event=>{const target=event.target as HTMLInputElement|HTMLSelectElement; const item=findItem(target); if(!item)return; if(target.dataset.field==='checked')item.checked=(target as HTMLInputElement).checked; if(target.dataset.field==='assigned')item.assigned=target.value; render(); queueSave();});
+  listRoot?.addEventListener('click',event=>{const target=(event.target as Element).closest<HTMLElement>('[data-action]'); if(!target)return; const item=findItem(target); if(!item)return; if(target.dataset.action==='qty-minus')item.quantity=Math.max(1,item.quantity-1); if(target.dataset.action==='qty-plus')item.quantity+=1; if(target.dataset.action==='remove-item')state.removed.push(item.id); render();queueSave();});
+  document.querySelector('#removed-root')?.addEventListener('click',event=>{const target=(event.target as Element).closest<HTMLElement>('[data-action="restore-item"]'); if(!target)return; state.removed=state.removed.filter(id=>id!==target.dataset.id);render();queueSave();});
+  document.querySelector<HTMLInputElement>('#list-search')?.addEventListener('input',event=>{search=(event.target as HTMLInputElement).value.toLowerCase();render();});
+  document.querySelector<HTMLSelectElement>('#priority-filter')?.addEventListener('change',event=>{priority=(event.target as HTMLSelectElement).value;render();});
+  document.querySelector<HTMLInputElement>('#hide-complete')?.addEventListener('change',event=>{hideComplete=(event.target as HTMLInputElement).checked;render();});
+
+  root?.addEventListener('click',async event=>{
+    const button=(event.target as Element).closest<HTMLElement>('[data-action]'); if(!button)return; const action=button.dataset.action;
+    if(action==='print')window.print();
+    if(action==='add')(document.querySelector<HTMLDialogElement>('#add-dialog'))?.showModal();
+    if(action==='close-dialog')(document.querySelector<HTMLDialogElement>('#add-dialog'))?.close();
+    if(action==='uncheck-stage'){state.list.filter(i=>i.stage===state.stage).forEach(i=>i.checked=false);render();queueSave();showToast('Stage cleared');}
+    if(action==='reset' && confirm('Start over with a fresh default trip? This replaces the saved list on this device.')){state={profile:{...defaultProfile,conditions:[]},list:[],removed:[],stage:'pack',review:{missed:'',unused:'',repairs:''}};state.list=makeList(state.profile);history.replaceState({},'',location.pathname);populateForm();render();save();}
+    if(action==='share'){
+      const defaults=new Map(makeList(state.profile).map(i=>[i.id,i]));
+      const changes=state.list.filter(i=>!i.custom).filter(i=>{const d=defaults.get(i.id);return i.checked||i.assigned||i.quantity!==d?.quantity;}).map(i=>[i.id,i.checked?1:0,i.assigned,i.quantity]);
+      const payload={p:state.profile,s:changes,c:state.list.filter(i=>i.custom),x:state.removed,r:state.review,g:state.stage};
+      const bytes=new TextEncoder().encode(JSON.stringify(payload));
+      let binary=''; bytes.forEach(byte=>binary+=String.fromCharCode(byte));
+      const encoded=btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      const url=`${location.origin}${location.pathname}#list=${encoded}`;
+      try{await navigator.clipboard.writeText(url);showToast('Share snapshot link copied');}catch{prompt('Copy this snapshot link',url);}
+    }
+    if(action==='export'){
+      const rows=[['Stage','Category','Item','Priority','Quantity','Assigned','Complete','Why'],...state.list.filter(i=>!state.removed.includes(i.id)).map(i=>[i.stage,i.category,i.name,i.priority,String(i.quantity),i.assigned,i.checked?'Yes':'No',i.why])];
+      const csv=rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'); const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${(state.profile.tripName||'camping-checklist').toLowerCase().replace(/[^a-z0-9]+/g,'-')}.csv`;a.click();URL.revokeObjectURL(a.href);showToast('CSV exported');
+    }
+  });
+
+  document.querySelector<HTMLFormElement>('#add-form')?.addEventListener('submit',event=>{event.preventDefault();const addForm=event.currentTarget as HTMLFormElement;const fd=new FormData(addForm);const id=`custom-${Date.now()}`;state.list.push({id,name:String(fd.get('name')),category:String(fd.get('category')||'My extras'),stage:String(fd.get('stage')||state.stage),priority:'recommended',why:String(fd.get('why')||'Added for this trip.'),checked:false,assigned:'',quantity:1,custom:true});state.stage=String(fd.get('stage')||state.stage);(document.querySelector<HTMLDialogElement>('#add-dialog'))?.close();addForm.reset();render();queueSave();showToast('Item added');});
+  ['missed','unused','repairs'].forEach(key=>document.querySelector<HTMLTextAreaElement>(`#review-${key}`)?.addEventListener('input',event=>{state.review[key as keyof typeof state.review]=(event.target as HTMLTextAreaElement).value;queueSave();}));
+
+  window.addEventListener('beforeprint',renderPrint);
+  window.addEventListener('afterprint',render);
+  const profilePanel=document.querySelector<HTMLDetailsElement>('#profile-panel');
+  if(profilePanel && window.matchMedia('(min-width: 1024px)').matches) profilePanel.open=true;
+  populateForm(); render(); save();
+</script>
+
+<style>
+  .check-item.is-checked { background: #f0f3ea; border-color: #c9d3bf; }
+  .check-item.is-checked .item-name { color: #718076; text-decoration: line-through; }
+  .stage-button { transition: background-color .18s,color .18s; }
+  .stage-button:hover { background: #e7eadb; }
+  dialog::backdrop { backdrop-filter: blur(3px); }
+  @media print {
+    #checklist-app { padding: 0; }
+    #list-root { padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+    #list-root section { margin: 0 0 4mm; }
+    #list-root section > div:last-child { gap: 2mm; }
+    #list-root article { padding: 2.5mm; }
+    #list-root details { display:block; }
+    #list-root details summary { display:none; }
+    #list-root details p { margin-top:1mm; font-size:8pt; line-height:1.35; }
+  }
+</style>
